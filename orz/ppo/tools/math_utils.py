@@ -346,16 +346,20 @@ def _strip_string(string):
     return string
 
 
+def _missing_answer(answer):
+    return answer is None or (isinstance(answer, str) and not answer.strip())
+
+
 def is_equiv(str1, str2, verbose=False) -> bool:
-    if str1 is None and str2 is None:
-        print("WARNING: Both None")
-        return True
-    if str1 is None or str2 is None:
+    if _missing_answer(str1) or _missing_answer(str2):
         return False
 
     try:
         ss1 = _strip_string(str1)
         ss2 = _strip_string(str2)
+        if not ss1 or not ss2:
+            # Normalization can erase a meaningful answer such as "=".
+            return str1.strip() == str2.strip()
         if verbose:
             print(ss1, ss2)
         try:
@@ -412,6 +416,8 @@ def get_answer_str(s: str) -> str:
 
 
 async def is_equal(str1, str2, executor, math_mode="legacy"):
+    if _missing_answer(str1) or _missing_answer(str2):
+        return False
     first_equal = is_equiv(str1, str2)
     if first_equal:
         return True
